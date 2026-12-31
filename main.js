@@ -15,6 +15,20 @@ module.exports = class ProfessionalReadingMode extends Plugin {
         this.readingViews = new Map();
         this.scrollAnimations = new Map();
         this.layoutFrame = null;
+        this.readingLeaves = new Set();
+        this.readingTabs = new Set();
+        this.unfocusedTabs = new Set();
+        this.tabStateTargets = new Set();
+
+        // Watch only leaf and tab elements, not every class change in the vault.
+        this.tabStateObserver = new MutationObserver(records => {
+            if (records.some(record => {
+                if (record.attributeName !== "class") return true;
+                const flag = record.target.matches(".workspace-leaf") ? "mod-active" : "is-active";
+                const wasActive = (record.oldValue || "").split(/\s+/).includes(flag);
+                return wasActive !== record.target.classList.contains(flag);
+            })) this.scheduleLayout();
+        });
 
         // A section can overflow horizontally without changing its own box size.
         // Observe both geometry and changes to the rendered Markdown.
@@ -66,6 +80,11 @@ module.exports = class ProfessionalReadingMode extends Plugin {
 
         this.domObserver?.disconnect();
         this.resizeObserver?.disconnect();
+        this.tabStateObserver?.disconnect();
+        this.updateClassSet(this.readingLeaves, new Set(), "prm-reading-leaf");
+        this.updateClassSet(this.readingTabs, new Set(), "prm-reading-tab");
+        this.updateClassSet(this.unfocusedTabs, new Set(), "prm-unfocused-tab");
+        this.tabStateTargets.clear();
 
         for (const container of this.readingViews?.keys() ?? []) {
             this.removeReadingView(container);
@@ -127,8 +146,10 @@ module.exports = class ProfessionalReadingMode extends Plugin {
 
     updateReadingViews() {
         const current = new Map();
+        const leaves = this.app.workspace.getLeavesOfType("markdown");
+        this.updateTabAppearance(leaves);
 
-        for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+        for (const leaf of leaves) {
             const container = this.getReadingView(leaf.view);
             const section = container?.querySelector(".markdown-preview-section");
             if (container && section) current.set(container, section);
@@ -168,6 +189,81 @@ module.exports = class ProfessionalReadingMode extends Plugin {
             if (state.spacer.parentElement !== container) container.appendChild(state.spacer);
             this.updateEndSpacer(container, state);
         }
+    }
+
+    // The selected tab in a pane group can remain visible even when focus moves
+    // to the file explorer, another split or a sidebar. Track both separately.
+    updateTabAppearance(leaves) {
+        const readingLeaves = new Set();
+        const readingTabs = new Set();
+        const unfocusedTabs = new Set();
+        const targets = new Set();
+        const groups = new Map();
+
+        for (const leaf of leaves) {
+            const view = leaf.view;
+            if (!(view instanceof MarkdownView)) continue;
+
+            const leafEl = view.containerEl.closest(".workspace-leaf");
+            if (!leafEl) continue;
+
+            targets.add(leafEl);
+            const isReading = view.getMode() === "preview";
+            if (isReading) readingLeaves.add(leafEl);
+
+            const group = leafEl.closest(".workspace-tabs");
+            if (!group || !leafEl.getClientRects().length) continue;
+
+            if (!groups.has(group)) {
+                const headers = [...group.querySelectorAll(".workspace-tab-header")]
+                    .filter(header => header.closest(".workspace-tabs") === group);
+                const panes = [...leafEl.parentElement.children]
+                    .filter(pane => pane.matches(".workspace-leaf"));
+                const visible = panes.filter(pane => pane.getClientRects().length);
+                groups.set(group, { headers, panes, visible });
+                for (const header of headers) targets.add(header);
+            }
+
+            const { headers, panes, visible } = groups.get(group);
+            // Ordinary tabs: the visible leaf belongs to the selected header.
+            // If several leaves are visible (stacked tabs), match by DOM order.
+            const header = visible.length === 1 && visible[0] === leafEl
+                ? headers.find(tab => tab.classList.contains("is-active"))
+                : headers.length === panes.length
+                    ? headers[panes.indexOf(leafEl)]
+                    : null;
+            if (!header?.classList.contains("is-active")) continue;
+
+            if (isReading) readingTabs.add(header);
+            if (!leafEl.classList.contains("mod-active")) unfocusedTabs.add(header);
+        }
+
+        this.readingLeaves = this.updateClassSet(this.readingLeaves, readingLeaves, "prm-reading-leaf");
+        this.readingTabs = this.updateClassSet(this.readingTabs, readingTabs, "prm-reading-tab");
+        this.unfocusedTabs = this.updateClassSet(this.unfocusedTabs, unfocusedTabs, "prm-unfocused-tab");
+
+        if (targets.size !== this.tabStateTargets.size ||
+            [...targets].some(target => !this.tabStateTargets.has(target))) {
+            this.tabStateObserver.disconnect();
+            for (const target of targets) {
+                this.tabStateObserver.observe(target, {
+                    attributes: true,
+                    attributeOldValue: true,
+                    attributeFilter: ["class", "style", "hidden"]
+                });
+            }
+            this.tabStateTargets = targets;
+        }
+    }
+
+    updateClassSet(previous, current, className) {
+        for (const element of previous) {
+            if (!current.has(element)) element.classList.remove(className);
+        }
+        for (const element of current) {
+            if (!element.classList.contains(className)) element.classList.add(className);
+        }
+        return current;
     }
 
     updateEndSpacer(container, { section, spacer }) {

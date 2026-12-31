@@ -114,17 +114,24 @@ body:not(.prm-warm-tint) {
     max-width: 100% !important;
 }
 
-/* 9. Match active tab and view header seamlessly ONLY when enabled and in Reading View */
-body.prm-warm-tint.prm-tint-header .workspace-leaf:has([data-mode="preview"]) .view-header {
+/* 9. Keep the selected reading tab and view header tinted independently of focus. */
+body.prm-warm-tint.prm-tint-header .workspace-leaf.prm-reading-leaf .view-header {
     background-color: var(--prm-bg) !important;
     border-bottom-color: transparent !important;
 }
 
-body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) {
+body.prm-warm-tint.prm-tint-header .workspace-tab-header.is-active.prm-reading-tab {
     --tab-background-active: var(--prm-bg) !important;
+    background-color: var(--prm-bg) !important;
 }
 
-body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) .workspace-tab-header.is-active,
-body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) .workspace-tab-header.is-active .workspace-tab-header-inner {
+body.prm-warm-tint.prm-tint-header .workspace-tab-header.is-active.prm-reading-tab .workspace-tab-header-inner {
     background-color: var(--prm-bg) !important;
+}
+
+/* 10. Dim only the selected Markdown tab's title when its pane loses focus.
+   Opacity blends the actual theme text color into the tab background:
+   light text becomes darker, dark text becomes lighter. */
+.workspace-tab-header.is-active.prm-unfocused-tab .workspace-tab-header-inner-title {
+    opacity: 0.7;
 }
