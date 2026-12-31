@@ -15,6 +15,7 @@ Columnist works with your existing Markdown notes. No custom syntax, frontmatter
 - **Adjustable column width:** Choose the target column width to suit your screen and reading preferences.
 - **Warm paper tint:** Optionally give your reading area a subtle paper-like background in both light and dark mode.
 - **Theme-aware appearance:** Uses Obsidian's theme colors, with an option to extend the paper tint to the active tab and view header.
+- **Tab focus indicator:** The selected Markdown tab's title dims when focus moves to another pane or sidebar, making it easier to tell when reading and editing shortcuts apply.
 
 ## Getting started
 
@@ -46,11 +47,11 @@ Open **Settings > Columnist** to customize your reading experience.
 
 ### From the Obsidian Community directory
 
-Columnist is being prepared for submission to the Obsidian Community directory. Once it is published, you will be able to install it through **Settings > Community plugins > Browse** by searching for **Columnist**.
+Find [Columnist in the Obsidian Community directory](https://community.obsidian.md/plugins/professional-reading-mode). In Obsidian, open **Settings > Community plugins > Browse** and search for **Columnist**.
 
 ### Manual installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release. If no release has been published yet, use the three files from the repository.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release.
 2. In your vault's Obsidian configuration folder (normally `.obsidian`), create a folder named `plugins/professional-reading-mode`.
 3. Place the three files directly inside that folder.
 4. Reload Obsidian if necessary, open **Settings > Community plugins**, and enable **Columnist**.
@@ -60,6 +61,14 @@ Columnist is being prepared for submission to the Obsidian Community directory. 
 Columnist is designed for desktop Reading view. Its layout uses Obsidian's theme variables and has been developed with the default and Minimal themes in mind. Themes or other plugins that modify the Reading view may interact with the layout differently.
 
 Mobile devices, pop-out windows, and compatibility with older Obsidian versions have not yet been fully verified.
+
+### Technical notes
+
+Columnist uses native CSS multi-column layout to provide a continuous, horizontally scrolling reading experience. Although automated compatibility checks may flag partial browser support for the broader CSS multi-column specification, the functionality used by Columnist has been tested successfully in Obsidian.
+
+Some CSS declarations intentionally use `!important` to override Obsidian's default layout and maintain consistent behavior across different themes. Unnecessary overrides are avoided where possible.
+
+Columnist has been tested with the Default and Minimal themes.
 
 ## Privacy and design
 
