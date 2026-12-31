@@ -72,15 +72,15 @@ body:not(.prm-warm-tint) {
 
 /* A real trailing margin, positioned by JavaScript outside the column flow. */
 .markdown-preview-view > .prm-end-spacer {
-    position: absolute !important;
-    top: 0 !important;
-    width: var(--prm-end-gap) !important;
-    height: 1px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+    position: absolute;
+    top: 0;
+    width: var(--prm-end-gap);
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* 5. Normalize block children */
