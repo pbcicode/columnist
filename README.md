@@ -1,4 +1,4 @@
-# Columnist
+# Obsidian Columnist
 
 **Professional Reading Mode for Obsidian**
 
