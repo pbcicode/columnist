@@ -74,7 +74,20 @@ Columnist has been tested with the Default and Minimal themes.
 
 Columnist runs locally. It does not require an account, access the internet, collect telemetry, or modify your Markdown files. Your personal preferences are stored locally using Obsidian's plugin settings mechanism.
 
-The plugin is written in plain JavaScript and CSS, without runtime dependencies or a build step.
+The plugin is written in plain JavaScript and CSS, without runtime dependencies, bundling or compilation. The release packaging process validates and copies the original files unchanged.
+
+## Development and releases
+
+The root files `main.js`, `styles.css`, and `manifest.json` remain the source of truth. The packaging command `npm run build` checks the JavaScript syntax and copies these three files unchanged into `dist/`. It requires Node.js and npm only on the build machine, with no npm dependencies.
+
+To prepare a new release:
+
+1. Update `version` in `manifest.json` and commit the changes to `main`.
+2. Open **Actions > Release Columnist > Run workflow** and select `main`.
+3. The workflow packages and attests the three files and creates a draft GitHub release for that exact commit. The tag and release title are derived from the manifest version.
+4. Review the draft, its assets and release notes, then publish it. Obsidian detects the published release automatically.
+
+For a packaging test without creating a release, select **Validate and copy files only**. Existing release versions and tags are never overwritten.
 
 ## Feedback and contributions
 

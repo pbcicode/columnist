@@ -1,0 +1,7 @@
+{
+  "name": "columnist",
+  "private": true,
+  "scripts": {
+    "build": "node --check main.js && node scripts/build.cjs"
+  }
+}

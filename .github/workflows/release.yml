@@ -1,0 +1,81 @@
+name: Release Columnist
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_only:
+        description: "Validate and copy files only (no release or attestation)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: columnist-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build release assets
+        run: npm run build
+
+      - name: Read version from manifest
+        id: version
+        shell: bash
+        run: |
+          version="$(node -p 'require("./dist/manifest.json").version')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          sha256sum dist/main.js dist/manifest.json dist/styles.css
+
+      - name: Check that the release and tag do not exist
+        if: ${{ !inputs.build_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          tags="$(git ls-remote --tags --refs origin "refs/tags/$VERSION")"
+          if [[ -n "$tags" ]]; then
+            echo "::error::Tag $VERSION already exists. Increase version in manifest.json."
+            exit 1
+          fi
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq -- "$VERSION" <<< "$releases"; then
+            echo "::error::Release $VERSION already exists (possibly as a draft). Review it or increase the version."
+            exit 1
+          fi
+
+      - name: Attest the three release assets
+        if: ${{ !inputs.build_only }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/main.js
+            dist/manifest.json
+            dist/styles.css
+
+      - name: Create draft release
+        if: ${{ !inputs.build_only }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          gh release create "$VERSION" dist/main.js dist/manifest.json dist/styles.css \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Columnist $VERSION" \
+            --generate-notes \
+            --draft
