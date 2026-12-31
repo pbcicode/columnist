@@ -78,7 +78,7 @@ The plugin is written in plain JavaScript and CSS, without runtime dependencies,
 
 ## Development and releases
 
-The root files `main.js`, `styles.css`, and `manifest.json` remain the source of truth. The packaging command `npm run build` checks the JavaScript syntax and copies these three files unchanged into `dist/`. It requires Node.js and npm only on the build machine, with no npm dependencies.
+The root files `main.js`, `styles.css`, and `manifest.json` remain the source of truth. The packaging command `node --check main.js && node scripts/build.cjs` checks the JavaScript syntax and copies these three files unchanged into `dist/`. It uses only Node.js built-in modules on the build machine; no package manager or external dependencies are required.
 
 To prepare a new release:
 
