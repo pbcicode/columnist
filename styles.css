@@ -1,0 +1,130 @@
+/* 0. Theme-adaptive color tokens using color-mix() on the active theme's background */
+.theme-light.prm-warm-tint {
+    --prm-bg: color-mix(in srgb, var(--background-primary) 94%, #E6BE8A 6%);
+}
+
+.theme-dark.prm-warm-tint {
+    --prm-bg: color-mix(in srgb, var(--background-primary) 94%, #C8A274 6%);
+}
+
+body:not(.prm-warm-tint) {
+    --prm-bg: var(--background-primary);
+}
+
+/* 1. Reset parent reading container */
+.markdown-reading-view {
+    display: block !important;
+}
+
+/* 2. Outer reading view */
+.markdown-preview-view {
+    --file-margins: 0px;
+    --file-line-width: none;
+    --content-width: none;
+
+    display: block !important;
+    position: relative !important;
+    background-color: var(--prm-bg) !important;
+    text-align: left !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    --prm-end-gap: 40px;
+    /* The real right margin is supplied by .prm-end-spacer, not by padding. */
+    padding: 15px 0 30px 25px !important;
+}
+
+/* 3. Sizer wrapper */
+.markdown-preview-view .markdown-preview-sizer {
+    display: block !important;
+    position: static !important;
+    min-height: 0 !important;
+    height: auto !important;
+    width: calc(100% - var(--prm-end-gap)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+
+/* 4. Multi-column section */
+.markdown-preview-view .markdown-preview-section {
+    display: block !important;
+    position: static !important;
+    height: calc(100vh - 130px) !important;
+    min-height: 0 !important;
+    
+    column-width: var(--prm-column-width, 380px) !important;
+    column-gap: 55px !important;
+    column-rule: 1px solid var(--background-modifier-border);
+    column-fill: auto !important;
+    
+    width: fit-content !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* The sizer and section may be the same element. Preserve its layout width. */
+.markdown-preview-view .markdown-preview-sizer.markdown-preview-section {
+    width: calc(100% - var(--prm-end-gap)) !important;
+}
+
+/* A real trailing margin, positioned by JavaScript outside the column flow. */
+.markdown-preview-view > .prm-end-spacer {
+    position: absolute !important;
+    top: 0 !important;
+    width: var(--prm-end-gap) !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* 5. Normalize block children */
+.markdown-preview-view .markdown-preview-section > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: 100% !important;
+}
+
+/* 6. Hide Obsidian's invisible bottom scroll-spacer */
+.markdown-preview-view .markdown-preview-pusher {
+    display: none !important;
+}
+
+/* 7. Remove extra top margin from the very first element in a note */
+.markdown-preview-view .markdown-preview-section > div:first-child > :first-child {
+    margin-top: 0 !important;
+}
+
+/* 8. Headings & media behavior */
+.markdown-preview-view h1,
+.markdown-preview-view h2,
+.markdown-preview-view h3 {
+    break-after: avoid;
+}
+
+.markdown-preview-view img,
+.markdown-preview-view pre {
+    max-width: 100% !important;
+}
+
+/* 9. Match active tab and view header seamlessly ONLY when enabled and in Reading View */
+body.prm-warm-tint.prm-tint-header .workspace-leaf:has([data-mode="preview"]) .view-header {
+    background-color: var(--prm-bg) !important;
+    border-bottom-color: transparent !important;
+}
+
+body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) {
+    --tab-background-active: var(--prm-bg) !important;
+}
+
+body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) .workspace-tab-header.is-active,
+body.prm-warm-tint.prm-tint-header .workspace-tabs:has(.workspace-leaf.mod-active [data-mode="preview"]) .workspace-tab-header.is-active .workspace-tab-header-inner {
+    background-color: var(--prm-bg) !important;
+}
